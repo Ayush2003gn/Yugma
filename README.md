@@ -146,38 +146,18 @@ Use the identifier supported by the relevant command parser. UID and IID are not
 
 ## 6. Command Reference
 
-The parser's user-facing command tokens are:
+The complete command guide is maintained in **[docs/commands.md](docs/commands.md)**. It documents accepted command names and aliases, syntax, flags, examples, UID/IID usage, page selection, display filters, and known parser/action integration limitations.
 
-| Category | Accepted command tokens |
-|---|---|
-| Add | `add`, `create` |
-| Update | `update` |
-| Remove | `remove`, `delete` |
-| Priority | `priority` |
-| Mark done | `mark-done` |
-| Mark undone | `mark-undone` |
-| Page operations | `page` |
-| Display | `display` |
-| Help | `help` |
-| Exit | `exit`, `bye` |
-
-The parser maps command text to a `CommandResult`; the action manager then dispatches using the result's internal `command` field. This distinction matters for commands such as `mark-done`, whose typed token and internal command value are separate representations.
-
-**Help-screen note:** the renderer's hard-coded help table currently displays `done` and `undone`, but the parser accepts `mark-done` and `mark-undone`. Use the parser's accepted tokens shown above; the help-table labels are an implementation/documentation mismatch, not additional accepted commands.
-
-### Example command forms
+A few quick examples:
 
 ```text
 add -t "Read Python documentation"
-add -t "Prepare project notes" --c "Study"
-update -iid <task-iid> -t "Revised task text"
-remove -uid <task-uid>
+update -uid <task-uid> -t "Revised task text"
+remove -iid <task-iid>
 mark-done -uid <task-uid>
 mark-undone -iid <task-iid>
-priority -iid <task-iid> --p high
-page add "Study"
+page add "Study" --default
 page set-default "Study"
-page remove "Study"
 display --all
 display --done
 display --pending
@@ -185,7 +165,7 @@ help
 exit
 ```
 
-These are command shapes, not a guarantee that every combination is accepted by every parser. Consult [CLI parser documentation](core/ui/cli/parser/README.md) for required flags, optional flags, and validation behavior. The help renderer currently uses hard-coded labels (`done` and `undone`) that do not match the accepted parser tokens (`mark-done` and `mark-undone`); see [CLI renderer documentation](core/renderer/cli/README.md#9-current-integration-issues).
+**Important:** command syntax is documented from the parser source. Some accepted commands have known downstream action/model mismatches; see the limitations section in the [central command reference](docs/commands.md#9-known-command-layer-limitations). The renderer's current help table displays `done` and `undone`, but the parser accepts `mark-done` and `mark-undone`.
 
 ## 7. Application Architecture
 
@@ -262,6 +242,7 @@ No test result is claimed by this documentation. Run the command in the intended
 
 | Document | Coverage |
 |---|---|
+| [Command reference](docs/commands.md) | Complete CLI syntax, aliases, flags, examples, identifiers, display filters, and known command limitations. |
 | [Application architecture](docs/architecture.md) | Startup, command lifecycle, shared state, contracts, storage integration, and known cross-layer issues. |
 | [Core package](core/README.md) | Core package responsibilities and dependency direction. |
 | [Action layer](core/action/README.md) | Command dispatch and action behavior. |
