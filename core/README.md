@@ -342,7 +342,7 @@ This is a simplified dependency view. Individual modules may have additional imp
 The following are source-inspection observations. No Python source is changed by this documentation.
 
 1. **Import-time shared state:** `TaskPage` and the storage-action object are instantiated at module import time in the action manager.
-2. **Help dispatch:** the action manager's `help` branch currently calls `display_action.cmd_exit()`, but `core/action/display_action.py` does not define that function; the similarly named parser helper is in a different module. The help dispatch can therefore raise `AttributeError`.
+2. **Shared help/exit result helper:** the action manager routes both `help` and `exit` through `display_action.cmd_exit()`, which is defined in `core/action/display_action.py`. It returns a successful result whose message is `"exit"`. For the help command, the renderer selects the help screen using the parser's action value `"help"`. The helper name/message are therefore confusing, but the function is not missing.
 3. **Parser empty input:** direct whitespace-only parser calls return `(None, [])`, unlike the normal `CommandResult` path. The interactive loop skips blank input first.
 4. **Manifest load handling:** the storage action reads the manifest result's `.data["pages"]` without checking `.success`.
 5. **Page import handling:** individual `import_category_data()` results are logged but not checked for failure.
@@ -351,7 +351,8 @@ The following are source-inspection observations. No Python source is changed by
 8. **Page-file initialization:** the generic path-manager file initializer creates `{"pages": []}`, while task import expects task-record entries.
 9. **Log directory:** the logger creates `debug/`, not `logs/`.
 10. **Rendering and persistence order:** the CLI loop renders the action result before requesting storage export.
-11. **Test status:** tests have not been executed as part of this documentation drafting. No pass/fail claim is made.
+11. **Analysis integration:** the display action passes a page-name argument to `TaskPage.display_analysis()`, although that method takes no arguments; additionally, the model returns completion-bar `OperationResult` objects while the renderer expects dictionaries with a `data` key. See the [CLI renderer integration issues](renderer/cli/README.md#9-current-integration-issues).
+12. **Test status:** tests have not been executed as part of this documentation drafting. No pass/fail claim is made.
 
 ## 12. Related Documentation
 
