@@ -642,7 +642,7 @@ The following observations are based on source inspection. They are not presente
 
 ### 16.1 Help command dispatch
 
-The parser's `help` branch returns `cmd_help()`. However, the action manager's `command == "help"` branch calls `display_action.cmd_exit()`. The inspected `core/action/display_action.py` does not define `cmd_exit()`; the similarly named function exists in the parser's `display_parser.py`, not in the imported action module. As written, the help dispatch attempts to access a missing attribute and can raise `AttributeError` before the renderer receives a result.
+The parser's `help` branch returns a `CommandResult` with `command="help"` and `action="help"`. The action manager handles `help` by calling `display_action.cmd_exit()`. This function **is defined** in `core/action/display_action.py`; it returns a successful `OperationResult` with the message `"exit"` and a non-error `ErrorData` object. The renderer still receives the parser's action value `"help"`, so its routing selects `display_help()`. The helper's name and message are semantically confusing for the help path, but this is not a missing-function dispatch failure. The interactive loop handles a normal exit command separately before ordinary action dispatch.
 
 ### 16.2 Command token versus internal command
 
@@ -674,7 +674,7 @@ The path manager's generic `create_file()` initializer writes `{"pages": []}`. T
 
 ### 16.9 Logging directory naming
 
-The root README previously described a `logs/` directory. The current logger implementation creates `debug/`. Documentation should describe `debug/` unless the Python source is intentionally changed.
+The current logger implementation creates the `debug/` directory for date-named log files. The root README and this architecture document both describe that current path.
 
 ### 16.10 Help labels and parser command names
 
@@ -682,7 +682,7 @@ The CLI renderer's hard-coded help table has historically shown `done` and `undo
 
 ### 16.11 Error/result shape assumptions in renderer
 
-The renderer accesses nested error fields on the operation result and expects specific shapes for display data. The model and renderer documentation identify further analysis-data and result-shape assumptions. This architecture document does not claim those paths have been runtime-tested.
+The renderer accesses nested error fields on the operation result and expects specific shapes for display data. The analysis path has two connected mismatches: `display_action` passes `page_name` to `TaskPage.display_analysis()` even though that method accepts no arguments, and the model returns a list of completion-bar `OperationResult` objects while the renderer expects dictionaries with a `data` key. These assumptions can prevent analysis output from reaching the terminal successfully. See [CLI renderer integration issues](../core/renderer/cli/README.md#9-current-integration-issues). This document does not claim those paths have been runtime-tested.
 
 ### 16.12 Test and runtime status
 
