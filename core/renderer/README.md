@@ -103,9 +103,28 @@ The error check is a separate step after the success branch. It is not an `else`
 
 This separation makes the renderer a presentation boundary: it should display the result it receives rather than own the business rules that produced it.
 
-## 7. Current implementation scope
+## 7. Renderer responsibility in pseudocode
 
-Only the CLI renderer is present in this package structure. The package README therefore documents the current terminal implementation and does not imply that a web, desktop GUI, or other renderer already exists.
+```text
+function render_action_result(action_name, operation_result):
+    receive the result produced by the action layer
+
+    if operation_result represents success:
+        choose the matching CLI display function
+        pass the relevant message or data to that function
+
+    inspect the result's error information
+    if an error is present:
+        log and display the error
+    otherwise:
+        log the result message
+```
+
+This is a responsibility-level summary of the package boundary. The exact branch conditions and data accesses are documented in [CLI Renderer](cli/README.md).
+
+## 8. Current implementation scope and limitations
+
+Only the CLI renderer is present in this package structure. There is no web or desktop GUI renderer in the inspected package. The current implementation also relies on the action result and its data matching the shapes expected by the CLI renderer; the concrete analysis-data and error-field issues are documented in [CLI Renderer](cli/README.md).
 
 For function-level behavior, Rich imports, data expectations, and known renderer/model inconsistencies, see [CLI Renderer](cli/README.md).
 
