@@ -1,11 +1,10 @@
 import logging
-from rich import print 
+from rich import print
 from rich.console import Console
 from rich.table import Table
 from rich.panel import Panel
 
 console = Console()
-
 logger = logging.getLogger(__name__)
 
 
@@ -26,12 +25,13 @@ def decision_renderer(action, result):
 
         else:
             display_message(result.message)
-    
+
     if result.error.error_boolean is True:
         logger.error(result.error.error_message)
         display_error(result.error.error_message)
     else:
         logger.info(result.message)
+
 
 def welcome_message():
     print()
@@ -39,10 +39,12 @@ def welcome_message():
     print("Type [blue]help[/blue] to see available commands.")
     print()
 
+
 def display_message(message):
     print()
     print(f"[green]{message}[/green]")
     print()
+
 
 def display_task_list(taskpage):
     print()
@@ -51,11 +53,13 @@ def display_task_list(taskpage):
             print(f"- [blue]{task}[/blue]")
     print()
 
+
 def display_analysis(message):
     print()
     for line in message:
         print(f"[yellow]{line['data']}[/yellow]")
     print()
+
 
 def display_error(error_message):
     print()
@@ -63,121 +67,95 @@ def display_error(error_message):
     print()
 
 
-def display_help():
+def _help_table(title, rows):
+    """Create a consistently styled Rich table for the help screen."""
+    table = Table(title=title, show_lines=True)
+    table.add_column("Command / syntax", style="cyan", no_wrap=True)
+    table.add_column("Purpose", style="green")
+    table.add_column("Example", style="yellow")
+    for command, purpose, example in rows:
+        table.add_row(command, purpose, example)
+    console.print(table)
 
+
+def display_help():
+    """Display parser-aligned command syntax and common CLI flags."""
     console.print(
         Panel.fit(
-            "[bold cyan]Yugma Help[/bold cyan]\n"
-            "[green]Task Management CLI[/green]",
+            "[bold cyan]Yugma CLI Help[/bold cyan]\n"
+            "[green]Task Management Commands[/green]\n"
+            "Use quotes around names or task text containing spaces.",
             border_style="cyan"
         )
     )
 
-    # ---------------- TASK COMMANDS ----------------
+    _help_table("Task Commands", [
+        ("add / create -t <text>", "Create a task; optional --c, --p and status flags.",
+         'add -t "Study Python" --c "Personal" --p high'),
+        ("update -uid <id> -t <text>", "Update a task by user ID; -iid may be used instead.",
+         'update -uid Y1 -t "Revise Python"'),
+        ("remove / delete -uid <id>", "Remove a task; -iid may be used instead.",
+         "remove -uid Y1"),
+        ("mark-done -uid <id>", "Mark a task as completed; -iid may be used instead.",
+         "mark-done -uid Y1"),
+        ("mark-undone -uid <id>", "Mark a task as pending; -iid may be used instead.",
+         "mark-undone -uid Y1"),
+        ("priority -uid <id> --p <level>", "Set low, medium, or high priority; -iid may be used instead.",
+         "priority -uid Y1 --p high"),
+    ])
 
-    task_table = Table(title="Task Commands")
+    _help_table("Page Commands", [
+        ('page add "<name>" [--default]', "Create a page; optionally make it the default page.",
+         'page add "Work" --default'),
+        ('page remove "<name>"', "Remove a page.",
+         'page remove "Work"'),
+        ('page set-default "<name>"', "Choose the default page.",
+         'page set-default "Personal"'),
+    ])
 
-    task_table.add_column("Command", style="cyan", no_wrap=True)
-    task_table.add_column("Description", style="green")
-    task_table.add_column("Example", style="yellow")
+    _help_table("Display Commands", [
+        ("display [--all] [--c <page>]", "Display all tasks, optionally for one page.",
+         'display --all --c "Work"'),
+        ("display --done [--c <page>]", "Display completed tasks.",
+         "display --done"),
+        ("display --pending [--c <page>]", "Display pending tasks.",
+         'display --pending --c "Study"'),
+        ("display --analysis", "Request task completion analysis.",
+         "display --analysis"),
+        ("display --year <YYYY>", "Filter tasks by year.",
+         "display --year 2026"),
+        ("display --month <M> <YYYY>", "Filter tasks by month and year.",
+         "display --month 12 2026"),
+        ("display --week <W> <YYYY>", "Filter tasks by week and year.",
+         "display --week 4 2026"),
+        ("display --day <D> <M> <YYYY>", "Filter tasks by day, month, and year.",
+         "display --day 25 12 2026"),
+    ])
 
-    task_table.add_row(
-        "add",
-        "Add a new task",
-        "add -t 'Study Python'"
+    _help_table("Common Flags", [
+        ("-t <text>", "Task text (add and update).", 'add -t "Read a book"'),
+        ("-uid <id> / -iid <id>", "Select a task by user-facing or internal ID.", "remove -uid Y1"),
+        ("--c <page>", "Select a page/category where supported.", 'display --all --c "Work"'),
+        ("--p <level>", "Priority: low, medium, or high.", "add -t Report --p medium"),
+        ("--md / --mark-done", "Set status to completed (add/update).", "add -t Report --md"),
+        ("--mu / --mark-undone", "Set status to pending (add/update).", "update -uid Y1 -t Report --mu"),
+        ("--default / --d", "Make a newly added page the default page.", 'page add "Work" --default'),
+    ])
+
+    _help_table("Utility Commands", [
+        ("help", "Show this help screen.", "help"),
+        ("exit / bye", "Save and exit Yugma.", "exit"),
+    ])
+
+    console.print(
+        Panel.fit(
+            "[yellow]Implementation note:[/yellow] These entries describe command "
+            "syntax accepted by the parser. Some commands currently have known "
+            "downstream integration issues; see docs/commands.md for details.",
+            border_style="yellow"
+        )
     )
 
-    task_table.add_row(
-        "remove",
-        "Remove a task",
-        "remove -uid Y1"
-    )
-
-    task_table.add_row(
-        "update",
-        "Update task name",
-        "update -uid Y1 -t 'New Task'"
-    )
-
-    task_table.add_row(
-        "done",
-        "Mark task as completed",
-        "done -uid Y1"
-    )
-
-    task_table.add_row(
-        "undone",
-        "Mark task as pending",
-        "undone -uid Y1"
-    )
-
-    task_table.add_row(
-        "priority",
-        "Change task priority",
-        "priority -uid Y1"
-    )
-
-    console.print(task_table)
-
-    # ---------------- PAGE COMMANDS ----------------
-
-    page_table = Table(title="Page Commands")
-
-    page_table.add_column("Command", style="cyan", no_wrap=True)
-    page_table.add_column("Description", style="green")
-    page_table.add_column("Example", style="yellow")
-
-    page_table.add_row(
-        "page",
-        "Manage task pages",
-        "page add Work"
-    )
-
-    console.print(page_table)
-
-    # ---------------- DISPLAY COMMANDS ----------------
-
-    display_table = Table(title="Display Commands")
-
-    display_table.add_column("Command", style="cyan", no_wrap=True)
-    display_table.add_column("Description", style="green")
-    display_table.add_column("Example", style="yellow")
-
-    display_table.add_row(
-        "display",
-        "Display tasks",
-        "display"
-    )
-
-    display_table.add_row(
-        "display --analysis",
-        "Show task analysis",
-        "analysis"
-    )
-
-    console.print(display_table)
-
-    # ---------------- UTILITY COMMANDS ----------------
-
-    utility_table = Table(title="Utility Commands")
-
-    utility_table.add_column("Command", style="cyan", no_wrap=True)
-    utility_table.add_column("Description", style="green")
-    utility_table.add_column("Example", style="yellow")
-
-    utility_table.add_row(
-        "help",
-        "Show help screen",
-        "help"
-    )
-
-    utility_table.add_row(
-        "exit",
-        "Exit Yugma",
-        "exit"
-    )
-
-    console.print(utility_table)
 
 def display_exit():
     print()
