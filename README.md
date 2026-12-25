@@ -163,6 +163,8 @@ The parser's user-facing command tokens are:
 
 The parser maps command text to a `CommandResult`; the action manager then dispatches using the result's internal `command` field. This distinction matters for commands such as `mark-done`, whose typed token and internal command value are separate representations.
 
+**Help-screen note:** the renderer's hard-coded help table currently displays `done` and `undone`, but the parser accepts `mark-done` and `mark-undone`. Use the parser's accepted tokens shown above; the help-table labels are an implementation/documentation mismatch, not additional accepted commands.
+
 ### Example command forms
 
 ```text
@@ -183,7 +185,7 @@ help
 exit
 ```
 
-These are command shapes, not a guarantee that every combination is accepted by every parser. Consult [CLI parser documentation](core/ui/cli/parser/README.md) for required flags, optional flags, and validation behavior. The current help renderer should also be checked against the parser because its hard-coded labels may differ from accepted tokens.
+These are command shapes, not a guarantee that every combination is accepted by every parser. Consult [CLI parser documentation](core/ui/cli/parser/README.md) for required flags, optional flags, and validation behavior. The help renderer currently uses hard-coded labels (`done` and `undone`) that do not match the accepted parser tokens (`mark-done` and `mark-undone`); see [CLI renderer documentation](core/renderer/cli/README.md#9-current-integration-issues).
 
 ## 7. Application Architecture
 
