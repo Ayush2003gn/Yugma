@@ -690,6 +690,8 @@ No tests have been run as part of this documentation review. Source inspection d
 
 ## 17. Related Documentation
 
+- [CLI command reference](commands.md) — complete user-facing command syntax, aliases, flags, examples, and verified command-layer limitations.
+
 - [Project README](../README.md) — project entry point, installation, commands, and feature scope.
 - [Core package](../core/README.md) — core package integration.
 - [Action layer](../core/action/README.md) — command dispatch and operation coordination.
