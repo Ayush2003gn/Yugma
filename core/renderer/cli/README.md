@@ -113,14 +113,19 @@ Prints the supplied error text in red with an `Error:` prefix.
 
 ### `display_help()`
 
-Builds and prints a Rich panel followed by four tables:
+Builds and prints a Rich panel, five command/flag tables, and an implementation note. The tables cover:
 
-- Task commands.
+- Task commands and aliases.
 - Page commands.
-- Display commands.
+- Display modes and date filters.
+- Common flags and their values.
 - Utility commands.
 
-Each table contains command, description, and example columns. The displayed command names are hard-coded in this function; they are not generated from the parser.
+The helper `_help_table(title, rows)` creates each table with consistent command, purpose, and example columns. The rows remain hard-coded rather than being generated from parser metadata, so parser and help changes must be reviewed together.
+
+The help examples use the parser's command tokens and flag spellings. In particular, completion commands are shown as `mark-done` and `mark-undone`, and priority examples include the required `--p <level>` value.
+
+The final note distinguishes parser syntax from end-to-end functionality. For known parser/action/model integration limitations, refer to [the central command guide](../../../docs/commands.md).
 
 ### `display_exit()`
 
@@ -225,7 +230,7 @@ sequenceDiagram
 
 The following points are visible in the current implementation and its connected modules.
 
-1. **Help command labels do not match parser command names.** The help table displays `done` and `undone`, while the parser/action command names are `mark-done` and `mark-undone`. The displayed help therefore advertises names that do not match the implemented command names.
+1. **Help rows are maintained manually.** The help screen now uses parser-aligned spellings such as `mark-done` and `mark-undone`, but the table content is still hard-coded. A future parser change can make the help inaccurate unless both are updated together.
 2. **Analysis data shape mismatch.** `TaskPage.display_analysis()` collects the return value of each page's `completion_bar()`. In `TaskList`, `completion_bar()` returns an `OperationResult` whose `data` field contains the bar text. The resulting list therefore contains result objects, while `display_analysis()` in this renderer indexes each item as `line['data']`, which expects a dictionary. These are incompatible shapes in the current code.
 3. **Analysis action argument mismatch.** The display action calls `task_app.display_analysis(token_return.page_name)`, while the current `TaskPage.display_analysis()` definition takes no page-name argument. That call can raise a positional-argument error before the renderer receives analysis data.
 4. **Error object is dereferenced without a guard.** After the success branch, `decision_renderer()` directly accesses `result.error.error_boolean`. It assumes both `result.error` and its `error_boolean` attribute are available. The renderer does not check for `None` or a missing error field before dereferencing it.
@@ -241,7 +246,7 @@ The analysis request travels through three boundaries:
 
 The action-to-model argument mismatch occurs before the renderer is called. The result-shape mismatch is a separate downstream contract issue. Both must be addressed for the analysis output path to work consistently; this documentation records them without changing the implementation.
 
-These are documentation observations only. This README does not change the Python implementation or imply that the issues have been fixed.
+These observations describe remaining integration issues; improving the help renderer does not repair the underlying command execution paths. The help screen explicitly warns users that parser acceptance does not guarantee successful downstream execution.
 
 ## 10. Related modules
 
