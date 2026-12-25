@@ -109,12 +109,14 @@ function action_manager(command_result):
     else if command is "mark_done": call mark-done handler
     else if command is "mark_undone": call mark-undone handler
     else if command is "display": call display handler
-    else if command is "help" or "exit": return exit result
+    else if command is "help" or "exit": call display_action.cmd_exit() and return its OperationResult
     else if command is None: return missing-command result
     else: return invalid-command result
 ```
 
 The dispatcher itself does not inspect every task flag. That work belongs to the selected action module.
+
+`display_action.cmd_exit()` is defined in `core/action/display_action.py`. It returns a successful `OperationResult` with message `"exit"` and a non-error `ErrorData` value. The action manager routes both `help` and `exit` through this helper. In the normal interactive loop, `exit` is handled specially before ordinary action dispatch; the `help` path retains the parser action value `"help"`, which allows the renderer to show the help tables. The helper's generic name/message are potentially confusing, but the function is present.
 
 ## 6. Task identifier resolution
 
