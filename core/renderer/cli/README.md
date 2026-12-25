@@ -231,6 +231,16 @@ The following points are visible in the current implementation and its connected
 4. **Error object is dereferenced without a guard.** After the success branch, `decision_renderer()` directly accesses `result.error.error_boolean`. It assumes both `result.error` and its `error_boolean` attribute are available. The renderer does not check for `None` or a missing error field before dereferencing it.
 5. **Action selection relies on substrings.** Routing checks whether words such as `display`, `analysis`, or `help` occur anywhere in the action string. It does not validate the action against a fixed set of action identifiers.
 
+### Analysis path across action, model, and renderer
+
+The analysis request travels through three boundaries:
+
+1. `display_action()` receives the parser's `CommandResult` and calls `task_app.display_analysis(token_return.page_name)`.
+2. `TaskPage.display_analysis()` is currently defined with no parameters beyond `self`. The extra page-name argument therefore does not match the method signature.
+3. If that call is corrected separately, the model currently collects each page's `completion_bar()` return value. `TaskList.completion_bar()` returns an `OperationResult`, so the model's `data` becomes a list of result objects. The renderer's `display_analysis()` instead indexes each item as a dictionary using `line['data']`.
+
+The action-to-model argument mismatch occurs before the renderer is called. The result-shape mismatch is a separate downstream contract issue. Both must be addressed for the analysis output path to work consistently; this documentation records them without changing the implementation.
+
 These are documentation observations only. This README does not change the Python implementation or imply that the issues have been fixed.
 
 ## 10. Related modules
