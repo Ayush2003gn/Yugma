@@ -50,7 +50,8 @@ Yugma/
 ├── requirements.txt
 ├── README.md
 ├── docs/
-│   └── architecture.md
+│   ├── architecture.md
+│   └── commands.md
 ├── core/
 │   ├── manager.py
 │   ├── action/
